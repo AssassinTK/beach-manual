@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海灘餐飲管理系統 — 操作手冊</title>
+<style>
+  :root {
+    --primary: #0ea5e9;
+    --primary-dark: #0284c7;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-500: #64748b;
+    --gray-700: #334155;
+    --gray-900: #0f172a;
+    --sidebar-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-700);
+    line-height: 1.7;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: var(--sidebar-w); height: 100vh;
+    background: var(--gray-900);
+    overflow-y: auto; z-index: 100;
+    display: flex; flex-direction: column;
+    transition: transform 0.25s;
+  }
+
+  #sidebar .logo {
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid #1e293b;
+  }
+  #sidebar .logo h1 { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.4; }
+  #sidebar .logo p  { font-size: 11px; color: #475569; margin-top: 3px; }
+
+  /* search */
+  #sidebar .search-wrap {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1e293b;
+  }
+  #sidebar-search {
+    width: 100%; padding: 7px 10px 7px 30px;
+    background: #1e293b; border: 1px solid #334155;
+    border-radius: 7px; color: #e2e8f0; font-size: 12.5px;
+    outline: none;
+  }
+  #sidebar-search::placeholder { color: #475569; }
+  #sidebar-search:focus { border-color: var(--primary); }
+  .search-wrap { position: relative; }
+  .search-wrap .s-icon {
+    position: absolute; left: 22px; top: 50%;
+    transform: translateY(-50%); color: #475569; font-size: 13px; pointer-events: none;
+  }
+
+  #sidebar nav { padding: 8px 0; flex: 1; }
+  #sidebar nav .section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    color: #475569; padding: 10px 18px 3px; text-transform: uppercase;
+  }
+  #sidebar nav a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 18px; font-size: 12.5px; color: #94a3b8;
+    text-decoration: none; transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  #sidebar nav a:hover, #sidebar nav a.active {
+    color: #fff; background: #1e293b; border-left-color: var(--primary);
+  }
+  #sidebar nav a .icon { font-size: 15px; min-width: 18px; }
+
+  /* ── Mobile menu toggle ── */
+  #menu-toggle {
+    display: none; position: fixed; top: 12px; left: 12px;
+    z-index: 200; background: var(--gray-900); border: none;
+    color: #fff; width: 38px; height: 38px; border-radius: 8px;
+    font-size: 18px; cursor: pointer; align-items: center; justify-content: center;
+  }
+  #sidebar-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.5); z-index: 99;
+  }
+
+  /* ── Main ── */
+  #main { margin-left: var(--sidebar-w); padding: 40px 52px; max-width: calc(880px + var(--sidebar-w)); }
+
+  .page-header { margin-bottom: 36px; padding-bottom: 20px; border-bottom: 2px solid var(--gray-200); }
+  .page-header h2 { font-size: 26px; font-weight: 800; color: var(--gray-900); }
+  .page-header p  { font-size: 14px; color: var(--gray-500); margin-top: 5px; }
+
+  .page-header .header-actions {
+    margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: 8px; font-size: 13px;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { background: #fff; color: var(--gray-700); border: 1px solid var(--gray-200); }
+  .btn-ghost:hover { background: var(--gray-100); }
+
+  /* ── Search highlight ── */
+  .search-highlight { background: #fef08a; border-radius: 2px; }
+  .search-no-result { display: none; text-align: center; padding: 40px; color: var(--gray-500); font-size: 14px; }
+
+  /* ── Section ── */
+  section { margin-bottom: 60px; scroll-margin-top: 24px; }
+  section h2 {
+    font-size: 21px; font-weight: 700; color: var(--gray-900);
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 2px solid var(--gray-200);
+  }
+  section h2 .sect-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; background: var(--primary); color: #fff; flex-shrink: 0;
+  }
+  section h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); margin: 24px 0 10px; }
+
+  /* ── Card ── */
+  .card { background: #fff; border: 1px solid var(--gray-200); border-radius: 12px; padding: 22px; margin-bottom: 14px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--gray-900); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+
+  /* ── Steps ── */
+  .steps { list-style: none; counter-reset: step-counter; }
+  .steps li { counter-increment: step-counter; display: flex; gap: 14px; margin-bottom: 18px; align-items: flex-start; }
+  .steps li::before {
+    content: counter(step-counter); min-width: 26px; height: 26px;
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 12px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .steps li .step-body { flex: 1; }
+  .steps li .step-title { font-weight: 700; color: var(--gray-900); margin-bottom: 3px; }
+  .steps li .step-desc { font-size: 13.5px; color: var(--gray-500); }
+  .steps li .step-sub { margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--gray-200); }
+  .steps li .step-sub li::before { content:"•"; min-width:unset; background:none; color:var(--gray-400); font-size:16px; line-height:1; }
+
+  /* ── Callout ── */
+  .callout { border-radius: 9px; padding: 13px 16px; font-size: 13.5px; margin: 14px 0; display: flex; gap: 10px; align-items: flex-start; }
+  .callout-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .callout.tip     { background: #eff6ff; border-left: 4px solid #3b82f6; }
+  .callout.warn    { background: #fffbeb; border-left: 4px solid var(--warning); }
+  .callout.danger  { background: #fef2f2; border-left: 4px solid var(--danger); }
+  .callout.success { background: #f0fdf4; border-left: 4px solid var(--success); }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+  .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+  .badge-green  { background: #dcfce7; color: #15803d; }
+  .badge-orange { background: #ffedd5; color: #c2410c; }
+  .badge-red    { background: #fee2e2; color: #b91c1c; }
+  .badge-gray   { background: var(--gray-100); color: var(--gray-500); }
+
+  /* ── Flow ── */
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0; font-size: 13px; }
+  .flow-node { background: #fff; border: 1px solid var(--gray-300); border-radius: 7px; padding: 5px 12px; font-weight: 600; color: var(--gray-700); }
+  .flow-node.highlight { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .flow-node.success   { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .flow-node.warn      { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+  .flow-arrow { color: var(--gray-400); font-size: 17px; }
+
+  /* ── Table ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  .data-table th { background: var(--gray-100); padding: 9px 12px; text-align: left; font-weight: 700; color: var(--gray-700); border-bottom: 2px solid var(--gray-200); }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--gray-50); }
+
+  /* ── Mode grid ── */
+  .mode-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+  .mode-card { background: #fff; border: 1px solid var(--gray-200); border-radius: 10px; padding: 14px; }
+  .mode-card .mode-name { font-weight: 700; font-size: 13.5px; margin-bottom: 7px; display: flex; align-items: center; gap: 5px; }
+  .mode-card ul { list-style: none; font-size: 12.5px; color: var(--gray-500); }
+  .mode-card ul li::before { content: "・"; }
+
+  /* ── Interactive Checklist ── */
+  .checklist-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .progress-wrap { flex: 1; max-width: 260px; }
+  .progress-label { font-size: 12px; color: var(--gray-500); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .progress-bar-bg { height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--success); border-radius: 4px; transition: width 0.3s; }
+  .btn-reset { font-size: 12px; padding: 5px 12px; }
+
+  .checklist { list-style: none; font-size: 13.5px; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--gray-100);
+    transition: opacity 0.2s;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li.done .check-label { text-decoration: line-through; opacity: 0.45; }
+
+  .check-box-input {
+    width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;
+    accent-color: var(--success); cursor: pointer;
+  }
+  .check-label { flex: 1; cursor: pointer; }
+  .check-who { font-size: 11px; color: #fff; border-radius: 4px; padding: 1px 7px; white-space: nowrap; margin-top: 2px; }
+  .who-outer { background: #0284c7; }
+  .who-inner { background: #7c3aed; }
+  .who-mgr   { background: #b45309; }
+
+  /* ── FAQ Accordion ── */
+  .faq-categories { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .faq-tab {
+    padding: 6px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--gray-200); background: #fff;
+    color: var(--gray-500); transition: all 0.15s;
+  }
+  .faq-tab.active, .faq-tab:hover {
+    background: var(--primary); border-color: var(--primary); color: #fff;
+  }
+
+  .faq-search-wrap { position: relative; margin-bottom: 16px; }
+  #faq-search {
+    width: 100%; padding: 9px 12px 9px 36px;
+    border: 1.5px solid var(--gray-200); border-radius: 9px;
+    font-size: 13.5px; color: var(--gray-700); outline: none; background: #fff;
+  }
+  #faq-search:focus { border-color: var(--primary); }
+  .faq-search-wrap .s-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray-400); }
+
+  .faq-group { margin-bottom: 6px; }
+  .faq-group[data-cat].hidden { display: none; }
+
+  .faq-item { border: 1px solid var(--gray-200); border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: #fff; }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 14px;
+    color: var(--gray-900); user-select: none; gap: 12px;
+    transition: background 0.15s;
+  }
+  .faq-q:hover { background: var(--gray-50); }
+  .faq-q.open  { background: #eff6ff; color: var(--primary); border-bottom: 1px solid var(--gray-200); }
+  .faq-chevron { font-size: 18px; flex-shrink: 0; transition: transform 0.25s; color: var(--gray-400); }
+  .faq-q.open .faq-chevron { transform: rotate(180deg); color: var(--primary); }
+
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.2s;
+    font-size: 13.5px; color: var(--gray-500); line-height: 1.8;
+  }
+  .faq-a.open { max-height: 800px; padding: 14px 18px; }
+  .faq-a ul { padding-left: 18px; margin-top: 6px; }
+  .faq-a li { margin-bottom: 4px; }
+  .faq-a strong { color: var(--gray-700); }
+  .faq-a .mini-steps { list-style: none; counter-reset: fc; padding: 0; }
+  .faq-a .mini-steps li { counter-increment: fc; padding: 4px 0 4px 28px; position: relative; }
+  .faq-a .mini-steps li::before {
+    content: counter(fc); position: absolute; left: 0;
+    width: 20px; height: 20px; background: var(--primary); color: #fff;
+    border-radius: 50%; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; top: 5px;
+  }
+  .faq-item.hidden { display: none; }
+
+  /* ── Back to top ── */
+  #back-top {
+    position: fixed; bottom: 28px; right: 28px;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none;
+    font-size: 20px; cursor: pointer; display: none;
+    align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(14,165,233,.4);
+    transition: all 0.2s; z-index: 99;
+  }
+  #back-top:hover { background: var(--primary-dark); transform: translateY(-2px); }
+  #back-top.visible { display: flex; }
+
+  /* ── Print ── */
+  @media print {
+    #sidebar, #menu-toggle, #back-top { display: none !important; }
+    #main { margin-left: 0; padding: 20px; }
+    .faq-a { max-height: none !important; padding: 14px 18px !important; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 820px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #sidebar-overlay.open { display: block; }
+    #menu-toggle { display: flex; }
+    #main { margin-left: 0; padding: 20px; padding-top: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Mobile toggle -->
+<button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<!-- ════════════════ SIDEBAR ════════════════ -->
+<aside id="sidebar">
+  <div class="logo">
+    <h1>海灘餐飲管理系統</h1>
+    <p>操作手冊 v1.1 · 2026-05</p>
+  </div>
+  <div class="search-wrap">
+    <span class="s-icon">🔍</span>
+    <input id="sidebar-search" type="text" placeholder="搜尋手冊內容…" oninput="searchManual(this.value)">
+  </div>
+  <nav>
+    <div class="section-label">系統基礎</div>
+    <a href="#overview"><span class="icon">🏠</span>系統概覽</a>
+    <a href="#modes"><span class="icon">⚙️</span>作業模式切換</a>
+    <div class="section-label">叫貨 & 收貨</div>
+    <a href="#order"><span class="icon">📦</span>叫貨作業</a>
+    <a href="#receive"><span class="icon">✅</span>收貨確認</a>
+    <a href="#abnormal"><span class="icon">⚠️</span>異常處理</a>
+    <div class="section-label">每日任務</div>
+    <a href="#daily-task"><span class="icon">📋</span>每日任務管理</a>
+    <a href="#checklist"><span class="icon">🕐</span>每日工作清單</a>
+    <div class="section-label">庫存管理</div>
+    <a href="#stock"><span class="icon">🗃️</span>備料 / 領料 / 盤點</a>
+    <div class="section-label">其他功能</div>
+    <a href="#banquet"><span class="icon">🎉</span>大訂包場管理</a>
+    <a href="#temp"><span class="icon">🌡️</span>溫度監測</a>
+    <a href="#settlement"><span class="icon">💰</span>每日結帳</a>
+    <a href="#formats"><span class="icon">🎨</span>顏色格式說明</a>
+    <div class="section-label">快速查詢</div>
+    <a href="#faq"><span class="icon">❓</span>常見問題 FAQ</a>
+  </nav>
+</aside>
+
+<!-- ════════════════ MAIN ════════════════ -->
+<main id="main">
+
+  <div class="page-header">
+    <h2>海灘餐飲管理系統 操作手冊</h2>
+    <p>AppSheet 海灘DB-262883918 · 適用所有一線員工、班長、主管</p>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ 列印手冊</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('sidebar-search').focus(); document.getElementById('sidebar-search').scrollIntoView()">🔍 搜尋</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('faq').scrollIntoView({behavior:'smooth'})">❓ 常見問題</button>
+    </div>
+  </div>
+
+  <div class="search-no-result" id="no-result">找不到符合「<span id="no-result-kw"></span>」的內容，請試試其他關鍵字。</div>
+
+  <!-- 1. 系統概覽 -->
+  <section id="overview">
+    <h2><span class="sect-icon">🏠</span>系統概覽</h2>
+    <div class="card">
+      <p>本系統以 <strong>AppSheet</strong> 為操作介面，後端連接三個 Google Sheets，管理海灘餐飲的叫貨、庫存、任務執行、包場預訂與溫度監測。</p>
+    </div>
+    <h3>資料來源</h3>
+    <table class="data-table">
+      <thead><tr><th>資料庫</th><th>包含的表單</th></tr></thead>
+      <tbody>
+        <tr><td><strong>交易紀錄庫</strong></td><td>叫貨明細、收貨明細、每日結帳、貨款統計、耗損、溫度紀錄、每日執行紀錄、異常紀錄、資料總表</td></tr>
+        <tr><td><strong>靜態設定庫</strong></td><td>任務總表、步驟定義表、叫貨總表、準備品項範本、溫度設備清單、異常記錄選單設定</td></tr>
+        <tr><td><strong>庫存表-大訂包場</strong></td><td>料號總表、庫存異動明細、預定主表、專屬菜單、部門任務、場勘日期</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. 作業模式 -->
+  <section id="modes">
+    <h2><span class="sect-icon">⚙️</span>作業模式切換</h2>
+    <p>系統依<strong>當天業務需求</strong>切換模式，不同模式顯示不同功能區塊。</p>
+    <div class="callout tip">
+      <span class="callout-icon">💡</span>
+      <div>切換路徑：App 右上角 → <strong>Settings（齒輪）</strong> → <strong>作業模式</strong> → 選擇對應模式</div>
+    </div>
+    <div class="mode-grid">
+      <div class="mode-card">
+        <div class="mode-name"><span>🍽️</span> 預設</div>
+        <ul><li>叫貨</li><li>每日任務</li><li>待辦事項</li><li>Duty 驗收</li><li>每日結帳</li><li>貨品狀態調整</li><li>料號管理</li><li>備料/盤點/庫存/領料</li><li>異常分析</li></ul>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name"><span>🎉</span> 大訂包場</div>
+        <ul><li>＋ 專案</li><li>＋ 包場任務</li><li>＋ 包場日曆</li><li>＋ 場刊日期</li><li>＋ 菜單</li><li>＋ 歷史記錄</li></ul>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name"><span>🌡️</span> 溫度監測</div>
+        <ul><li>＋ 溫度監測</li><li>T001～T013 折線圖</li><li>即時感測器數據</li></ul>
+      </div>
+      <div class="mode-card">
+        <div class="mode-name"><span>📊</span> 任務後台</div>
+        <ul><li>＋ 任務總表</li><li>任務新增/修改</li><li>僅主管使用</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 叫貨作業 -->
+  <section id="order">
+    <h2><span class="sect-icon">📦</span>叫貨作業</h2>
+    <h3>流程圖</h3>
+    <div class="flow">
+      <div class="flow-node highlight">叫貨總表</div><div class="flow-arrow">→</div>
+      <div class="flow-node">填叫貨量</div><div class="flow-arrow">→</div>
+      <div class="flow-node">點「全部送出」</div><div class="flow-arrow">→</div>
+      <div class="flow-node success">叫貨明細（建立）</div>
+    </div>
+    <h3>步驟說明</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入叫貨總表</div><div class="step-desc">底部導覽列點選「叫貨」，系統自動篩選<strong>有在用</strong>的品項。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫叫貨量</div><div class="step-desc">逐一點進品項，在「<strong>叫貨量</strong>」欄位輸入數量，確認廠商、規格、單位填寫正確。</div></div></li>
+      <li><div class="step-body"><div class="step-title">送出叫貨單</div><div class="step-desc">回到叫貨總表列表，點選頂部「<strong>全部送出</strong>」按鈕（REF_ACTION）。</div></div></li>
+      <li><div class="step-body"><div class="step-title">確認叫貨明細建立</div><div class="step-desc">點選「叫貨明細」確認每筆品項已產生紀錄，<span class="badge badge-orange">收貨狀態 = 空白</span>表示待收貨。</div></div></li>
+    </ol>
+    <div class="callout warn"><span class="callout-icon">⚠️</span><div><strong>注意：</strong>叫貨量填 0 或空白的品項不會送出，系統自動跳過。</div></div>
+    <h3>叫貨明細欄位說明</h3>
+    <table class="data-table">
+      <thead><tr><th>欄位</th><th>說明</th><th>誰填</th></tr></thead>
+      <tbody>
+        <tr><td>廠商料號</td><td>對應廠商的品號，供收貨核對用</td><td>自動帶入</td></tr>
+        <tr><td>叫貨量 / 單位</td><td>本次叫貨數量與單位</td><td>填貨人</td></tr>
+        <tr><td>單價 / 小計</td><td>自動計算</td><td>自動</td></tr>
+        <tr><td>叫貨日期</td><td>送出時自動記錄</td><td>自動</td></tr>
+        <tr><td>收貨狀態</td><td>待收貨 / 已完成 / 異常</td><td>收貨人</td></tr>
+        <tr><td>收貨負責人</td><td>記錄是誰驗收</td><td>收貨人</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. 收貨確認 -->
+  <section id="receive">
+    <h2><span class="sect-icon">✅</span>收貨確認</h2>
+    <h3>流程圖</h3>
+    <div class="flow"><div class="flow-node highlight">收貨單（待收）</div><div class="flow-arrow">→</div><div class="flow-node">核對品項</div><div class="flow-arrow">→</div></div>
+    <div class="flow" style="padding-left:24px">
+      <div class="flow-node success">正常 → 確認收貨 → 收貨明細建立</div>
+    </div>
+    <div class="flow" style="padding-left:24px;margin-top:6px">
+      <div class="flow-node warn">異常 → 收貨異常 → 異常紀錄建立</div>
+    </div>
+    <h3>正常收貨步驟</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入收貨單</div><div class="step-desc">底部導覽 → 「叫貨」→「收貨單」，列出<span class="badge badge-orange">收貨狀態 = 空白</span>的待確認品項。</div></div></li>
+      <li><div class="step-body"><div class="step-title">核對品項</div><div class="step-desc">比對實際送達品項與叫貨明細：品名、規格、數量、單位。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫實際數量</div><div class="step-desc">在「<strong>實際數量</strong>」欄填入實際收到的數量。</div></div></li>
+      <li><div class="step-body"><div class="step-title">點「確認收貨」</div><div class="step-desc">系統自動建立收貨明細，叫貨狀態改為<span class="badge badge-green">完成</span>。</div></div></li>
+    </ol>
+    <div class="callout success"><span class="callout-icon">✅</span><div>成功收貨後，收貨明細會自動建立一筆紀錄，可在「收貨明細」頁面查詢歷史。</div></div>
+  </section>
+
+  <!-- 5. 異常處理 -->
+  <section id="abnormal">
+    <h2><span class="sect-icon">⚠️</span>異常處理</h2>
+    <div class="callout warn"><span class="callout-icon">⚠️</span><div>異常包含：<strong>收貨數量不符、品質問題、未送達、溫度超標</strong>等，所有異常都要記錄，方便月底對帳。</div></div>
+    <h3>收貨異常流程</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">在收貨單點「收貨異常」</div><div class="step-desc">而非「確認收貨」，選擇此選項後進入異常填寫畫面。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫異常原因</div><div class="step-desc">從下拉選單選擇：數量不符、品質異常（變質/破損/過期）、未送達、規格不符。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫實際數量</div><div class="step-desc">在「<strong>實際數量</strong>」欄填入實際收到的（完全未送達填 0）。</div></div></li>
+      <li><div class="step-body"><div class="step-title">送出異常紀錄</div><div class="step-desc">系統自動建立異常紀錄，叫貨狀態改為<span class="badge badge-red">異常</span>。</div></div></li>
+    </ol>
+    <div class="callout danger"><span class="callout-icon">🚨</span><div><strong>注意：</strong>嚴重拖延（任務執行日期超過 3 天未完成）系統會標紅色警示，主管將收到 LINE 通知。</div></div>
+    <h3>異常紀錄欄位</h3>
+    <table class="data-table">
+      <thead><tr><th>欄位</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td>異常原因</td><td>從下拉選單選擇（統一格式，方便月底統計）</td></tr>
+        <tr><td>實際數量</td><td>收到的實際數量（收貨異常適用）</td></tr>
+        <tr><td>發生日期</td><td>自動記錄</td></tr>
+        <tr><td>部門</td><td>哪個部門發生的異常</td></tr>
+        <tr><td>處理結果</td><td>已解決時填寫，說明如何處理</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 6. 每日任務 -->
+  <section id="daily-task">
+    <h2><span class="sect-icon">📋</span>每日任務管理</h2>
+    <div class="callout success"><span class="callout-icon">🤖</span><div><strong>自動化：</strong>系統已設定 Automation Bot 每天早上自動派發任務，從任務總表建立當天的每日執行紀錄，<strong>不需手動派發</strong>。</div></div>
+    <h3>完整流程</h3>
+    <div class="flow">
+      <div class="flow-node">任務總表</div><div class="flow-arrow">→（自動）</div>
+      <div class="flow-node highlight">每日執行紀錄建立</div><div class="flow-arrow">→</div>
+      <div class="flow-node">員工執行+拍照</div>
+    </div>
+    <div class="flow" style="margin-top:8px">
+      <div class="flow-node warn">待驗收</div><div class="flow-arrow">→</div>
+      <div class="flow-node">主管簽核</div><div class="flow-arrow">→</div>
+      <div class="flow-node success">完成</div>
+    </div>
+    <h3>員工操作</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">查看今日任務</div><div class="step-desc">底部導覽 → 「每日任務」，篩選<span class="badge badge-orange">狀態 = 待執行</span>的項目。</div></div></li>
+      <li><div class="step-body"><div class="step-title">執行並拍照</div><div class="step-desc">依任務描述執行，完成後用 App 內建相機拍照（最多 4 張）。</div></div></li>
+      <li><div class="step-body"><div class="step-title">送出更新</div><div class="step-desc">點「儲存」後任務狀態自動更新為<span class="badge badge-blue">待驗收</span>。</div></div></li>
+    </ol>
+    <h3>驗收人（Duty）操作</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入 Duty 驗收</div><div class="step-desc">底部導覽 → 「Duty 驗收」，列出所有<span class="badge badge-blue">狀態 = 待驗收</span>的任務。</div></div></li>
+      <li><div class="step-body"><div class="step-title">查看完成照片</div><div class="step-desc">點進任務確認照片是否符合標準。</div></div></li>
+      <li><div class="step-body"><div class="step-title">主管簽核</div><div class="step-desc">確認無誤後點「<strong>主管簽核</strong>」，任務更新為<span class="badge badge-green">完成</span>。</div></div></li>
+    </ol>
+    <div class="callout tip"><span class="callout-icon">💡</span><div>任務超過 3 天仍為「待執行」，清單會標記<strong>紅色</strong>，主管會收到 LINE 通知。</div></div>
+  </section>
+
+  <!-- 7. 每日工作清單（互動版） -->
+  <section id="checklist">
+    <h2><span class="sect-icon">🕐</span>每日週期性工作清單</h2>
+    <p style="font-size:13.5px;color:var(--gray-500);margin-bottom:14px">勾選已完成項目，進度自動記錄。每天重置一次。</p>
+
+    <h3>早班（開店前）</h3>
+    <div class="card">
+      <div class="checklist-header">
+        <div class="progress-wrap">
+          <div class="progress-label"><span>早班進度</span><span id="prog-morning-text">0 / 4</span></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-morning" style="width:0%"></div></div>
+        </div>
+        <button class="btn btn-ghost btn-reset" onclick="resetGroup('morning')">重置</button>
+      </div>
+      <ul class="checklist" id="cl-morning">
+        <li data-key="morning-0"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'morning')"><label class="check-label"><strong>查看今日任務</strong><br><span style="font-size:12px;color:#64748b">每日任務 → 確認今日所有「待執行」任務，了解班別分工</span></label><span class="check-who who-inner">內場</span></li>
+        <li data-key="morning-1"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'morning')"><label class="check-label"><strong>確認叫貨狀況</strong><br><span style="font-size:12px;color:#64748b">叫貨 → 查看今日是否有到貨（收貨狀態 = 空白的項目）</span></label><span class="check-who who-inner">內場</span></li>
+        <li data-key="morning-2"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'morning')"><label class="check-label"><strong>溫度監測確認</strong><br><span style="font-size:12px;color:#64748b">溫度監測模式 → 確認所有冰箱/冷凍庫溫度正常，有異常立即記錄</span></label><span class="check-who who-inner">內場</span></li>
+        <li data-key="morning-3"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'morning')"><label class="check-label"><strong>備料作業</strong><br><span style="font-size:12px;color:#64748b">庫存 → 備料清單 → 依今日需求備料，完成後確認入庫</span></label><span class="check-who who-inner">內場</span></li>
+      </ul>
+    </div>
+
+    <h3>日間（營業中）</h3>
+    <div class="card">
+      <div class="checklist-header">
+        <div class="progress-wrap">
+          <div class="progress-label"><span>日間進度</span><span id="prog-daytime-text">0 / 4</span></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-daytime" style="width:0%"></div></div>
+        </div>
+        <button class="btn btn-ghost btn-reset" onclick="resetGroup('daytime')">重置</button>
+      </div>
+      <ul class="checklist" id="cl-daytime">
+        <li data-key="daytime-0"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'daytime')"><label class="check-label"><strong>收貨確認</strong><br><span style="font-size:12px;color:#64748b">廠商送貨時，進收貨單核對品項，正常→確認收貨，異常→收貨異常</span></label><span class="check-who who-inner">內場</span></li>
+        <li data-key="daytime-1"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'daytime')"><label class="check-label"><strong>任務執行 + 拍照</strong><br><span style="font-size:12px;color:#64748b">依班別執行任務，完成後拍照，狀態更新為「待驗收」</span></label><span class="check-who who-outer">外場</span></li>
+        <li data-key="daytime-2"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'daytime')"><label class="check-label"><strong>領料</strong><br><span style="font-size:12px;color:#64748b">庫存 → 領料看板 → 填入領用數量 → 領料統整 → 庫存異動自動記錄</span></label><span class="check-who who-inner">內場</span></li>
+        <li data-key="daytime-3"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'daytime')"><label class="check-label"><strong>Duty 驗收</strong><br><span style="font-size:12px;color:#64748b">查看「待驗收」任務，確認照片後主管簽核</span></label><span class="check-who who-mgr">主管</span></li>
+      </ul>
+    </div>
+
+    <h3>晚班（收攤）</h3>
+    <div class="card">
+      <div class="checklist-header">
+        <div class="progress-wrap">
+          <div class="progress-label"><span>晚班進度</span><span id="prog-night-text">0 / 4</span></div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-night" style="width:0%"></div></div>
+        </div>
+        <button class="btn btn-ghost btn-reset" onclick="resetGroup('night')">重置</button>
+      </div>
+      <ul class="checklist" id="cl-night">
+        <li data-key="night-0"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'night')"><label class="check-label"><strong>每日結帳</strong><br><span style="font-size:12px;color:#64748b">導覽 → 每日結帳 → 填入今日營業數據，確認並送出</span></label><span class="check-who who-mgr">主管</span></li>
+        <li data-key="night-1"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'night')"><label class="check-label"><strong>盤點（週期性）</strong><br><span style="font-size:12px;color:#64748b">庫存 → 盤點清單 → 填入實際數量 → 確認盤點 → 自動建庫存異動紀錄</span></label><span class="check-who who-inner">內場</span></li>
+        <li data-key="night-2"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'night')"><label class="check-label"><strong>確認明日叫貨需求</strong><br><span style="font-size:12px;color:#64748b">查看庫存預警（紅色：現有庫存 &lt; 安全庫存），決定明日叫貨品項</span></label><span class="check-who who-mgr">主管</span></li>
+        <li data-key="night-3"><input type="checkbox" class="check-box-input" onchange="toggleCheck(this,'night')"><label class="check-label"><strong>溫度再確認</strong><br><span style="font-size:12px;color:#64748b">下班前確認所有溫度設備正常，有異常記錄並跟進</span></label><span class="check-who who-inner">內場</span></li>
+      </ul>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;align-items:center">
+      <span style="color:var(--gray-500)">角色：</span>
+      <span class="check-who who-inner">內場</span>
+      <span class="check-who who-outer">外場</span>
+      <span class="check-who who-mgr">主管</span>
+    </div>
+  </section>
+
+  <!-- 8. 庫存管理 -->
+  <section id="stock">
+    <h2><span class="sect-icon">🗃️</span>庫存管理（備料 / 領料 / 盤點）</h2>
+    <div class="flow" style="margin:14px 0">
+      <div class="flow-node highlight">料號總表</div><div class="flow-arrow">→</div>
+      <div class="flow-node">備料</div><div class="flow-arrow">+</div>
+      <div class="flow-node">領料</div><div class="flow-arrow">+</div>
+      <div class="flow-node">盤點</div><div class="flow-arrow">→</div>
+      <div class="flow-node success">庫存異動明細（自動）</div>
+    </div>
+    <h3>備料（入庫）</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入備料工作表</div><div class="step-desc">導覽 → 庫存 → 備料，列出需要備料的品項（依優先級排序）。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填入備料數量</div><div class="step-desc">在「備料需求量」欄填入要準備的數量。</div></div></li>
+      <li><div class="step-body"><div class="step-title">點「儲存並入庫」</div><div class="step-desc">系統自動建立庫存異動明細（類型：備料入庫），現有庫存自動增加。</div></div></li>
+    </ol>
+    <h3>領料（出庫）</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入領料看板</div><div class="step-desc">導覽 → 庫存 → 領料看板。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫領用數量</div><div class="step-desc">可同時填多個品項的「<strong>領用數量</strong>」欄。</div></div></li>
+      <li><div class="step-body"><div class="step-title">點「領料統整」</div><div class="step-desc">條件：至少一個品項領用數量 &gt; 0。COMPOSITE 動作批次建立領料紀錄，庫存自動扣減。</div></div></li>
+    </ol>
+    <h3>盤點</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入盤點清單</div><div class="step-desc">導覽 → 庫存 → 盤點。</div></div></li>
+      <li><div class="step-body"><div class="step-title">逐一填入實際庫存</div><div class="step-desc">在「<strong>盤點數量</strong>」欄填入實際數到的數量。</div></div></li>
+      <li><div class="step-body"><div class="step-title">點「確認盤點」</div><div class="step-desc">系統建立盤點紀錄，現有庫存更新為盤點值。</div></div></li>
+    </ol>
+    <div class="callout tip"><span class="callout-icon">💡</span><div>庫存預警：<strong>現有庫存 &lt; 安全庫存</strong>的品項，在料號總表顯示<strong>黃色警示</strong>，記得及時補貨。</div></div>
+  </section>
+
+  <!-- 9. 包場管理 -->
+  <section id="banquet">
+    <h2><span class="sect-icon">🎉</span>大訂包場管理</h2>
+    <div class="callout tip"><span class="callout-icon">💡</span><div>需先切換到「<strong>大訂包場</strong>」作業模式，才能看到相關功能。</div></div>
+    <div class="flow">
+      <div class="flow-node highlight">預定主表（新增）</div><div class="flow-arrow">→</div>
+      <div class="flow-node">部門任務 + 專屬菜單</div><div class="flow-arrow">→</div>
+      <div class="flow-node success">結案</div>
+    </div>
+    <h3>新增包場預訂</h3>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入預定主表</div><div class="step-desc">導覽 → 專案，點「＋」新增包場。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫基本資訊</div><div class="step-desc">活動日期、餐點類型、包場範圍、預計人數、報價金額、聯絡人、聯絡電話。</div></div></li>
+      <li><div class="step-body"><div class="step-title">確認定金狀態</div><div class="step-desc">填入定金狀態（<span class="badge badge-orange">未處理</span> / <span class="badge badge-green">已收</span>）。</div></div></li>
+      <li><div class="step-body"><div class="step-title">建立部門任務 + 專屬菜單</div><div class="step-desc">在預定主表內建立各部門準備任務，並在 Related 專屬菜單設定當天菜色。</div></div></li>
+    </ol>
+    <div class="callout warn"><span class="callout-icon">⚠️</span><div><strong>定金提醒：</strong>活動前 7 天內定金仍未處理，系統將自動提醒負責人跟進。</div></div>
+  </section>
+
+  <!-- 10. 溫度監測 -->
+  <section id="temp">
+    <h2><span class="sect-icon">🌡️</span>溫度監測</h2>
+    <div class="callout tip"><span class="callout-icon">💡</span><div>需切換到「<strong>溫度監測</strong>」作業模式。溫度資料由 ESP32 感測器自動上傳。</div></div>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">切換至溫度監測模式</div><div class="step-desc">Settings → 作業模式 → 溫度監測。</div></div></li>
+      <li><div class="step-body"><div class="step-title">查看即時數據</div><div class="step-desc">導覽 → 溫度監測，顯示 T001～T013 折線圖與趨勢。</div></div></li>
+      <li><div class="step-body"><div class="step-title">發現異常</div><div class="step-desc">紅色標示 = 是否異常 = 是，立即實地檢查設備，建立異常紀錄並跟進。</div></div></li>
+    </ol>
+  </section>
+
+  <!-- 11. 每日結帳 -->
+  <section id="settlement">
+    <h2><span class="sect-icon">💰</span>每日結帳</h2>
+    <ol class="steps">
+      <li><div class="step-body"><div class="step-title">進入每日結帳</div><div class="step-desc">導覽 → 每日結帳，點「＋」新增今日結帳紀錄。</div></div></li>
+      <li><div class="step-body"><div class="step-title">填寫今日營業資料</div><div class="step-desc">現金金額、刷卡金額、折扣、退貨等欄位。</div></div></li>
+      <li><div class="step-body"><div class="step-title">確認並儲存</div><div class="step-desc">確認數字無誤後儲存，系統自動更新貨款統計（用於月底廠商對帳）。</div></div></li>
+    </ol>
+    <div class="callout tip"><span class="callout-icon">💡</span><div>每月底可在「<strong>貨款統計</strong>」查看各廠商的累積貨款，方便對帳付款。</div></div>
+  </section>
+
+  <!-- 12. 顏色說明 -->
+  <section id="formats">
+    <h2><span class="sect-icon">🎨</span>顏色格式說明</h2>
+    <table class="data-table">
+      <thead><tr><th>顏色</th><th>出現在哪裡</th><th>代表意思</th><th>動作</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-red">紅色</span></td><td>溫度紀錄</td><td>是否異常 = 是</td><td>立即處理溫度設備</td></tr>
+        <tr><td><span class="badge badge-red">紅色</span></td><td>每日執行紀錄</td><td>狀態=待執行 且超過 3 天</td><td>立即跟進，已通知主管</td></tr>
+        <tr><td><span class="badge badge-orange">黃色警示</span></td><td>料號總表</td><td>現有庫存 &lt; 安全庫存</td><td>安排叫貨或備料</td></tr>
+        <tr><td><span class="badge badge-green">綠色</span></td><td>庫存異動明細</td><td>數量 &gt; 0（入庫）</td><td>正常，無需動作</td></tr>
+        <tr><td><span class="badge badge-red">紅色</span></td><td>庫存異動明細</td><td>數量 &lt; 0（出庫）</td><td>正常，無需動作</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ════════ 13. FAQ ════════ -->
+  <section id="faq">
+    <h2><span class="sect-icon">❓</span>常見問題 FAQ</h2>
+    <p style="font-size:13.5px;color:var(--gray-500);margin-bottom:16px">點選問題展開答案，可用分類或搜尋快速找到需要的內容。</p>
+
+    <!-- FAQ 分類 tabs -->
+    <div class="faq-categories">
+      <button class="faq-tab active" onclick="filterFaq('all',this)">全部</button>
+      <button class="faq-tab" onclick="filterFaq('order',this)">📦 叫貨/收貨</button>
+      <button class="faq-tab" onclick="filterFaq('task',this)">📋 每日任務</button>
+      <button class="faq-tab" onclick="filterFaq('stock',this)">🗃️ 庫存</button>
+      <button class="faq-tab" onclick="filterFaq('system',this)">⚙️ 系統操作</button>
+      <button class="faq-tab" onclick="filterFaq('temp',this)">🌡️ 溫度</button>
+      <button class="faq-tab" onclick="filterFaq('banquet',this)">🎉 包場</button>
+    </div>
+
+    <!-- FAQ 搜尋 -->
+    <div class="faq-search-wrap">
+      <span class="s-icon">🔍</span>
+      <input id="faq-search" type="text" placeholder="搜尋問題…" oninput="searchFaq(this.value)">
+    </div>
+
+    <!-- ──── 叫貨/收貨 ──── -->
+    <div class="faq-group" data-cat="order">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">叫貨已送出，可以取消或修改嗎？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          <strong>不能直接取消叫貨單</strong>，但可以在廠商送貨前電話聯繫廠商更改。若叫貨量填錯：
+          <ul class="mini-steps">
+            <li>聯繫廠商更正本次訂單數量</li>
+            <li>收貨時在「實際數量」欄填入正確數量，異常原因選「數量不符」</li>
+            <li>如需重新叫，下次再在叫貨總表補叫</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">廠商少送了部分品項，怎麼記？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          進收貨單，選「<strong>收貨異常</strong>」，異常原因選「數量不符」，在「實際數量」欄填入<strong>實際收到的數量</strong>（不是叫貨量）。系統會自動建立異常紀錄並標注叫貨狀態為異常，後續對帳時廠商需補送。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">廠商完全沒送來，收貨單怎麼填？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          選「<strong>收貨異常</strong>」→ 異常原因：「未送達」→ 實際數量填 <strong>0</strong>。不要用「確認收貨」按鈕，否則系統會認為已收貨完成，影響庫存與對帳。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">收貨時發現品項變質或破損怎麼辦？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          <ul class="mini-steps">
+            <li>立即拍照存證（不要丟棄，等廠商確認）</li>
+            <li>進收貨單 → 收貨異常 → 異常原因：「品質異常」</li>
+            <li>實際數量填入正常品的數量（不良品不算在內）</li>
+            <li>聯絡廠商說明狀況，要求補送或退款</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">叫貨總表顯示沒有品項，怎麼回事？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          叫貨總表只顯示「<strong>有在用</strong>」的品項（狀態 = 啟用）。若品項消失，可能是該品項被設定為停用。請聯繫主管進入「料號管理」確認品項狀態，或新增品項。
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── 每日任務 ──── -->
+    <div class="faq-group" data-cat="task">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">今天的任務沒有自動派發，怎麼辦？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          Automation Bot 每天早上自動跑，若沒看到任務：
+          <ul class="mini-steps">
+            <li>確認日期是否正確（Bot 用執行當天日期派發）</li>
+            <li>進入「任務後台」模式，確認任務總表裡今天日期有對應任務</li>
+            <li>手動點「派發任務」按鈕補跑一次</li>
+            <li>若仍無效，聯繫系統管理員確認 Automation 狀態</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">照片上傳失敗，任務卡在「待執行」？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          照片上傳問題通常是網路問題：
+          <ul class="mini-steps">
+            <li>確認手機有網路連線（Wi-Fi 或行動數據）</li>
+            <li>重新開啟 AppSheet App 再嘗試上傳</li>
+            <li>若照片太大，先用手機相機設定降低畫質再拍</li>
+            <li>緊急時可先儲存不含照片，文字記錄執行狀況，事後補照片</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">主管簽核按鈕不見了，在哪裡？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          「主管簽核」按鈕的<strong>顯示條件是狀態 = 待驗收</strong>。如果任務狀態還在「待執行」，員工還沒送出完成，按鈕不會出現。請先確認員工已填好照片並儲存，狀態改成「待驗收」後，按鈕就會出現。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">任務清單顯示紅色，但任務其實已完成？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          紅色代表「<strong>執行日期超過 3 天且狀態仍為待執行</strong>」。如果任務已完成，請確認員工有沒有點「儲存」，狀態是否真的更新為「待驗收」或「完成」。若系統狀態有誤，請聯繫主管從後台確認並修正。
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── 庫存 ──── -->
+    <div class="faq-group" data-cat="stock">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">盤點數量填錯了，可以修改嗎？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          盤點確認後系統會建立庫存異動明細，<strong>不建議直接刪除</strong>。正確做法：
+          <ul class="mini-steps">
+            <li>用實際數量重新執行一次盤點，新的盤點紀錄會覆蓋舊的庫存數</li>
+            <li>或請主管在庫存異動明細手動新增一筆調整紀錄（備註說明原因）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">庫存數量和實際不符，怎麼校正？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          執行一次<strong>盤點</strong>，填入實際數到的數量後確認，系統會以盤點值更新現有庫存，並建立「盤點」類型的異動紀錄，可追蹤差異原因。建議每週至少盤點一次高周轉品項。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">領料統整按鈕按下去沒反應？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          領料統整按鈕的條件是<strong>至少一個品項的領用數量 &gt; 0</strong>。若所有品項的領用數量都是空白或 0，按鈕不會動作。請先在要領用的品項填入數量後再按。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">想新增一個叫貨品項，從哪裡操作？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          新品項要在「<strong>料號總表</strong>」和「<strong>叫貨總表</strong>」都建立才完整：
+          <ul class="mini-steps">
+            <li>進入料號管理（或請主管切換到任務後台模式操作）</li>
+            <li>新增料號：填入品名、規格、部門、安全庫存、單位</li>
+            <li>進入叫貨總表設定，新增對應的叫貨品項與廠商資訊</li>
+            <li>確認狀態設為「啟用」，才會出現在叫貨列表</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── 系統操作 ──── -->
+    <div class="faq-group" data-cat="system">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">切換作業模式後，原本的功能不見了？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          這是正常的，作業模式設計就是「不同模式顯示不同功能」。如果找不到平常用的功能，請確認目前是哪個模式：Settings → 作業模式 → 改回「<strong>預設</strong>」模式，所有日常功能都在預設模式裡。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">App 跑很慢或卡住，怎麼辦？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          <ul class="mini-steps">
+            <li>確認網路連線穩定（Wi-Fi 優先）</li>
+            <li>關閉 App 重新開啟（iOS: 上滑關閉；Android: 返回鍵關閉）</li>
+            <li>清除 AppSheet App 快取（設定 → App → AppSheet → 清除快取）</li>
+            <li>若持續緩慢，嘗試重啟手機</li>
+            <li>以上無效請聯繫系統管理員，可能是後端 Google Sheets 資料量過大</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">送出資料後顯示「同步錯誤」？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          AppSheet 會在本機暫存資料，網路恢復後自動同步。若顯示同步錯誤：
+          <ul class="mini-steps">
+            <li>不要強制關閉 App，先確認網路是否已恢復</li>
+            <li>App 右上角有同步圖示，等待同步完成</li>
+            <li>若錯誤持續，截圖後聯繫管理員，說明是哪張表、填了什麼資料</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">我看不到某個人的任務或資料？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          系統依「<strong>部門</strong>」和「<strong>作業模式</strong>」篩選顯示內容。不同部門的員工預設只看到自己部門的資料。若需要跨部門查詢，請找主管透過「任務後台」模式查詢，或直接查看 Google Sheets 資料總表。
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── 溫度 ──── -->
+    <div class="faq-group" data-cat="temp">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">溫度感測器沒有更新數據，怎麼辦？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          感測器沒有更新通常是以下原因：
+          <ul class="mini-steps">
+            <li>感測器斷電或電池耗盡 → 檢查 ESP32 電源</li>
+            <li>感測器所在位置沒有 Wi-Fi 訊號 → 確認無線網路覆蓋</li>
+            <li>感測器設備故障 → 聯繫系統管理員更換設備</li>
+          </ul>
+          期間請改用傳統溫度計手動量測並記錄，確保食安符合規範。
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">溫度顯示異常，但設備摸起來是正常的？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          可能是感測器本身讀值異常（探頭故障、校正誤差）。處理方式：
+          <ul class="mini-steps">
+            <li>用實際溫度計比對，確認是設備本身問題還是感測器誤差</li>
+            <li>若設備溫度確實正常，記錄異常紀錄時備註「感測器疑似異常，實際溫度正常」</li>
+            <li>聯繫系統管理員校正或更換感測器</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── 包場 ──── -->
+    <div class="faq-group" data-cat="banquet">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">包場客人取消訂單，怎麼在系統上更新？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          進入預定主表，找到對應的包場紀錄，將「<strong>總體狀態</strong>」改為「<strong>取消</strong>」。同時確認：
+          <ul class="mini-steps">
+            <li>相關部門任務是否需要一起取消（各任務狀態改為取消）</li>
+            <li>若已收取定金，確認退款流程並備註在系統</li>
+            <li>已預訂的食材若有損失，建立耗損紀錄</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">包場日期變更，需要修改哪些地方？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          <ul class="mini-steps">
+            <li>預定主表：修改「活動日期」</li>
+            <li>各部門任務：確認任務的執行時間是否需要同步調整</li>
+            <li>專屬菜單：確認菜單內容是否有變更</li>
+            <li>口頭或 LINE 通知相關部門，系統更新後請各部門自行確認</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">包場功能沒出現在選單裡？<span class="faq-chevron">⌄</span></div>
+        <div class="faq-a">
+          包場功能只在「<strong>大訂包場</strong>」作業模式下出現。請切換模式：Settings（齒輪）→ 作業模式 → 大訂包場，就可以看到專案、包場任務、包場日曆等功能。
+        </div>
+      </div>
+    </div>
+
+  </section>
+  <!-- /faq -->
+
+  <div style="text-align:center;padding:40px 0 20px;color:#94a3b8;font-size:12px">
+    海灘餐飲管理系統操作手冊 · 2026-05 · 如有操作疑問請聯繫系統管理員
+  </div>
+
+</main>
+
+<!-- Back to top -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到頂端">↑</button>
+
+<script>
+/* ── Mobile sidebar ── */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+
+/* ── Back to top ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('back-top').classList.toggle('visible', window.scrollY > 400);
+});
+
+/* ── Active nav ── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('#sidebar nav a');
+const observer  = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    }
+  });
+}, { threshold: 0.25 });
+sections.forEach(s => observer.observe(s));
+
+/* ── Sidebar search ── */
+function searchManual(kw) {
+  kw = kw.trim().toLowerCase();
+  const noResult = document.getElementById('no-result');
+  document.getElementById('no-result-kw').textContent = kw;
+  if (!kw) {
+    sections.forEach(s => s.style.display = '');
+    noResult.style.display = 'none';
+    return;
+  }
+  let found = 0;
+  sections.forEach(s => {
+    const text = s.innerText.toLowerCase();
+    if (text.includes(kw)) { s.style.display = ''; found++; } else { s.style.display = 'none'; }
+  });
+  noResult.style.display = found ? 'none' : 'block';
+}
+
+/* ── FAQ accordion ── */
+function toggleFaq(qEl) {
+  const item  = qEl.parentElement;
+  const aEl   = item.querySelector('.faq-a');
+  const isOpen = qEl.classList.contains('open');
+  // close all in same group
+  item.parentElement.querySelectorAll('.faq-q').forEach(q => {
+    q.classList.remove('open');
+    q.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) {
+    qEl.classList.add('open');
+    aEl.classList.add('open');
+  }
+}
+
+/* ── FAQ category filter ── */
+function filterFaq(cat, btn) {
+  document.querySelectorAll('.faq-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.faq-group[data-cat]').forEach(g => {
+    g.classList.toggle('hidden', cat !== 'all' && g.dataset.cat !== cat);
+  });
+}
+
+/* ── FAQ inline search ── */
+function searchFaq(kw) {
+  kw = kw.trim().toLowerCase();
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.classList.toggle('hidden', kw && !item.innerText.toLowerCase().includes(kw));
+  });
+  // reset category to all
+  document.querySelectorAll('.faq-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.faq-tab').classList.add('active');
+  document.querySelectorAll('.faq-group[data-cat]').forEach(g => g.classList.remove('hidden'));
+}
+
+/* ── Interactive checklist ── */
+const today = new Date().toDateString();
+
+function getKey(group) { return 'checklist-' + group + '-' + today; }
+
+function loadChecklist(group) {
+  const saved = JSON.parse(localStorage.getItem(getKey(group)) || '{}');
+  const items  = document.querySelectorAll('#cl-' + group + ' li');
+  let done = 0;
+  items.forEach((li, i) => {
+    const cb = li.querySelector('input');
+    const checked = !!saved[i];
+    cb.checked = checked;
+    li.classList.toggle('done', checked);
+    if (checked) done++;
+  });
+  updateProgress(group, done, items.length);
+}
+
+function toggleCheck(cb, group) {
+  const li    = cb.closest('li');
+  li.classList.toggle('done', cb.checked);
+  const items = document.querySelectorAll('#cl-' + group + ' li');
+  const saved = {};
+  let done = 0;
+  items.forEach((item, i) => {
+    const c = item.querySelector('input');
+    if (c.checked) { saved[i] = 1; done++; }
+  });
+  localStorage.setItem(getKey(group), JSON.stringify(saved));
+  updateProgress(group, done, items.length);
+}
+
+function updateProgress(group, done, total) {
+  const pct = Math.round(done / total * 100);
+  document.getElementById('prog-' + group).style.width = pct + '%';
+  document.getElementById('prog-' + group + '-text').textContent = done + ' / ' + total;
+}
+
+function resetGroup(group) {
+  localStorage.removeItem(getKey(group));
+  const items = document.querySelectorAll('#cl-' + group + ' li');
+  items.forEach(li => { li.querySelector('input').checked = false; li.classList.remove('done'); });
+  updateProgress(group, 0, items.length);
+}
+
+// init all groups
+['morning','daytime','night'].forEach(loadChecklist);
+</script>
+</body>
+</html>
